@@ -1,0 +1,21 @@
+LAETITIA MIKROTIK MANAGER — VERSION 1.3
+Diagnostic guidé Device Mode et prérequis Hotspot
+
+CORRECTIONS
+- Lecture du Device Mode dans l'assistant automatique.
+- Détection explicite du blocage hotspot=no et de l'état flagged=yes.
+- Instructions de confirmation physique et commande ciblée hotspot=yes affichées.
+- Aucun changement Device Mode automatique : l'opérateur doit être présent physiquement.
+- DHCP désactivés, invalides ou non actifs exclus du décompte opérationnel.
+- Route par défaut comptée seulement si RouterOS la marque active.
+- Correction de l'initialisation de l'identité lors de la sauvegarde.
+
+CONSERVATION
+- Base de données existante et tables inchangées ; aucune migration SQL.
+- Modules tickets, ventes, profils Hotspot et portail conservés.
+- Aucun secret Wi-Fi ou mot de passe affiché.
+
+VALIDATION LOCALE
+- Vérifier la syntaxe PHP sur les fichiers modifiés.
+- Vérifier la syntaxe JavaScript et l'intégrité de l'archive ZIP.
+- Aucun test matériel ni changement live du MikroTik effectué depuis cet environnement.

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAETITIA Wi-Fi</title><link rel="stylesheet" href="login.css"><script src="md5.js"></script></head>
+<body>
+<main class="card">
+  <div class="logo">LM</div><div class="eyebrow">LAETITIA CONNECT</div>
+  <h1>Bienvenue sur notre Wi-Fi</h1>
+  <p>Entre le code de ton ticket pour accéder à Internet.</p>
+  $(if error)<div class="error">$(error)</div>$(endif)
+  <form name="login" action="$(link-login-only)" method="post" onsubmit="return doLogin();">
+    <input type="hidden" name="dst" value="$(link-orig)">
+    <input type="hidden" name="popup" value="true">
+    <label>Code d'accès
+      <input name="username" type="text" placeholder="Ex. A1B2C3D4" autocomplete="username" required autofocus>
+    </label>
+    <button type="submit">Se connecter</button>
+  </form>
+  <form name="sendin" action="$(link-login-only)" method="post">
+    <input type="hidden" name="username"><input type="hidden" name="password">
+    <input type="hidden" name="dst" value="$(link-orig)"><input type="hidden" name="popup" value="true">
+  </form>
+  <small>Le code du ticket sert de nom d'utilisateur et de mot de passe.</small>
+</main>
+<script>
+function doLogin(){
+ var code=document.login.username.value.trim();
+ var password=code;
+ if(!code){return false;}
+ document.sendin.username.value=code;
+ document.sendin.password.value=hexMD5('$(chap-id)'+password+'$(chap-challenge)');
+ document.sendin.submit();
+ return false;
+}
+</script>
+</body></html>

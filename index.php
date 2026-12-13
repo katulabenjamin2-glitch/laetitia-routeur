@@ -1,38 +1,40 @@
 <?php
-require __DIR__.'/app/bootstrap.php'; require_login();
-$routers=$pdo->query('SELECT * FROM routers ORDER BY last_seen DESC')->fetchAll();
-$csrf=csrf_token();
-?><!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAETITIA MIKROTIK MANAGER</title><link rel="stylesheet" href="public/assets/app.css"></head><body><div class="layout"><aside class="sidebar"><div class="brand"><span class="brand-mark">LM</span><div><b>LAETITIA MIKROTIK</b><small>MANAGER V1.3</small></div></div><nav><a class="active" href="index.php">Tableau de bord</a><a href="#discovery">Découverte</a><a href="#autoWizard">Configuration automatique</a><a href="#routers">Mes routeurs</a><a href="#tickets">Tickets</a><a href="#hotspot">Hotspot & portail</a><a href="README.md">Documentation</a></nav><div class="side-bottom">Serveur local actif</div></aside><main class="main"><header class="topbar"><div><span class="eyebrow">CENTRE DE CONTRÔLE RÉSEAU</span><h1>Tableau de bord</h1></div><div class="user-pill">Administrateur : <?=e($_SESSION['admin_name']??'Admin')?> <a href="logout.php">Déconnexion</a></div></header><section class="welcome"><div><span class="eyebrow gold">MIKROTIK MANAGEMENT PLATFORM</span><h2>Bienvenue dans ton espace réseau.</h2><p>Détecte ton MikroTik, connecte-toi à son API et prépare les accès Hotspot.</p></div><div class="welcome-icon">V1.0</div></section><section class="stats"><article class="stat"><span>Routeurs enregistrés</span><strong><?=count($routers)?></strong><small>Inventaire local</small></article><article class="stat"><span>Mission</span><strong>04</strong><small>Diagnostic et déploiement API</small></article><article class="stat"><span>Base active</span><strong>LM V1.0</strong><small>laetitia_mikrotik_manager</small></article></section><section class="panel" id="discovery"><div class="panel-head"><div><span class="eyebrow">NETWORK DISCOVERY</span><h2>Détection automatique</h2><p>Recherche les ports API sur ton réseau IPv4.</p></div><span class="tag">API 8728 / 8729</span></div><form id="scanForm" class="scan-form"><input name="cidr" value="192.168.88.0/24" required><button class="btn primary">Lancer la découverte</button></form><div id="scanResult" class="results"></div></section><section class="panel" id="autoWizard"><div class="panel-head"><div><span class="eyebrow">V1.3 · AUTO NETWORK MANAGER</span><h2>Assistant de configuration automatique</h2><p>L’application analyse et prépare les opérations. Chaque changement réseau nécessitera ta validation explicite.</p></div><span class="tag">VALIDATION HUMAINE</span></div>
-<form id="wizardForm" class="form-grid"><label>Routeur MikroTik<select name="router_id" id="wizardRouter" required><?php foreach($routers as $r):?><option value="<?=$r['id']?>"><?=e($r['name'].' — '.$r['ip_address'])?></option><?php endforeach;?></select></label><button class="btn primary" type="submit">1. Analyser automatiquement</button></form>
-<div id="wizardResult"><div class="notice">Commence par l’analyse. Elle est en lecture seule et ne modifie aucun réglage.</div></div>
-<div id="wizardBackupArea" class="subpanel" hidden><h3>2. Sauvegarde de sécurité</h3><p class="hint">Après ton clic, une sauvegarde RouterOS sera créée et sa présence sera vérifiée. Aucun paramètre réseau ne sera changé.</p><button id="wizardBackupBtn" class="btn primary" type="button">Créer et vérifier la sauvegarde</button><div id="wizardBackupResult"></div></div>
-<div class="subpanel"><h3>Étapes suivantes</h3><ol class="wizard-steps"><li><b>Wi-Fi</b> — profil, SSID, sécurité et radio.</li><li><b>Bridge et ports LAN</b> — conserver l’accès d’administration.</li><li><b>IP et DHCP</b> — plage et passerelle sans conflit.</li><li><b>Internet et sécurité</b> — WAN, route par défaut, NAT et pare-feu.</li><li><b>Hotspot et portail</b> — serveur, profils et portail LAETITIA.</li><li><b>Tickets et tests</b> — comptes, authentification et accès Internet.</li></ol><p class="hint">Les réglages seront activés étape par étape uniquement après inspection des paramètres nécessaires et validation. En cas de prérequis manquant, l’assistant s’arrête au lieu de risquer de couper le réseau.</p></div></section>
-<section class="panel" id="autoNetwork"><div class="panel-head"><div><span class="eyebrow">AUTO NETWORK MANAGER</span><h2>Analyse automatique du réseau</h2><p>Détecte les radios Wi-Fi, interfaces, bridges, adresses IP, DHCP et serveurs Hotspot. Cette analyse ne modifie rien sur le routeur.</p></div><span class="tag">LECTURE SEULE</span></div><form id="autoScanForm" class="form-grid"><label>Routeur<select name="router_id" id="autoScanRouter" required><?php foreach($routers as $r):?><option value="<?=$r['id']?>"><?=e($r['name'].' — '.$r['ip_address'])?></option><?php endforeach;?></select></label><button class="btn primary">Analyser automatiquement</button></form><div id="autoScanResult"></div>
-<div class="subpanel"><h3>Inspection Wi-Fi et préparation des réparations</h3>
-<p class="hint">Lecture détaillée de la radio, du profil Wi-Fi, du bridge, des adresses IP, du DHCP, des pools et du réseau clients. Cette opération est strictement en lecture seule : aucun mot de passe n’est affiché et aucune configuration n’est modifiée.</p>
-<form id="networkInspectForm" class="form-grid">
-<label>Routeur<select name="router_id" id="networkInspectRouter" required><?php foreach($routers as $r):?><option value="<?=$r['id']?>"><?=e($r['name'].' — '.$r['ip_address'])?></option><?php endforeach;?></select></label>
-<button class="btn primary">Analyser Wi-Fi et préparer le plan de réparation</button>
-</form><div id="networkInspectResult"></div></div>
-</section><section class="panel" id="routers"><div class="panel-head"><div><span class="eyebrow">DEVICE INVENTORY</span><h2>Mes routeurs enregistrés</h2></div><span class="count"><?=count($routers)?> appareil(s)</span></div><?php if(!$routers):?><div class="empty">Aucun routeur enregistré. Lance une découverte puis authentifie ton MikroTik.</div><?php else:?><div class="table-wrap"><table><thead><tr><th>Nom</th><th>IP</th><th>Modèle</th><th>RouterOS</th><th>Dernière connexion</th><th>Action</th></tr></thead><tbody><?php foreach($routers as $r):?><tr><td><?=e($r['name'])?></td><td><?=e($r['ip_address'])?></td><td><?=e($r['model']??'—')?></td><td><?=e($r['ros_version']??'—')?></td><td><?=e($r['last_seen']??'—')?></td><td><button class="btn small" data-manage="<?= (int)$r['id'] ?>">Hotspot</button></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section><section class="panel" id="tickets"><div class="panel-head"><div><span class="eyebrow">VOUCHER CENTER</span><h2>Génération de tickets</h2><p>Chaque code est créé dans la base ET comme utilisateur Hotspot sur le MikroTik.</p></div></div><form id="ticketForm" class="form-grid"><label>Routeur<select name="router_id" id="ticketRouter" required><?php foreach($routers as $r):?><option value="<?=$r['id']?>"><?=e($r['name'].' — '.$r['ip_address'])?></option><?php endforeach;?></select></label><label>Profil utilisateur MikroTik<select name="profile" id="ticketProfile" required><option value="default">default</option></select></label><label>Temps total autorisé<input name="duration" value="1h" required><small>Ex. 30m, 2h, 1d</small></label><label>Nombre<input name="count" type="number" min="1" max="100" value="10"></label><label>Prix unitaire<input name="price" type="number" min="0" step="0.01" value="1"></label><label>Devise<select name="currency"><option>USD</option><option>CDF</option></select></label><button class="btn primary">Générer les tickets</button></form><div id="ticketResult"></div></section>
-<section class="panel" id="hotspot">
-<div class="panel-head"><div><span class="eyebrow">HOTSPOT CONTROL</span><h2>Gestion Hotspot et portail captif</h2><p>Diagnostic intelligent, gestion Hotspot et installation du portail directement par API RouterOS.</p></div></div>
-<div class="subpanel"><h3>Centre de diagnostic intelligent V0.4</h3><p class="hint">Vérifie l’API, le Device Mode, les droits de fichiers et la présence du Hotspot. Le diagnostic est en lecture seule.</p><form id="diagnosticForm" class="form-grid"><label>Routeur<select name="router_id" id="diagnosticRouter" required><?php foreach($routers as $r):?><option value="<?=$r['id']?>"><?=e($r['name'].' — '.$r['ip_address'])?></option><?php endforeach;?></select></label><button class="btn primary">Lancer le diagnostic</button></form><div id="diagnosticResult"></div></div>
-<form id="hotspotLoadForm" class="form-grid">
-<label>Routeur<select name="router_id" id="hotspotRouter" required><?php foreach($routers as $r):?><option value="<?=$r['id']?>"><?=e($r['name'].' — '.$r['ip_address'])?></option><?php endforeach;?></select></label>
-<button class="btn" type="submit">Charger la configuration Hotspot</button>
-</form><div id="hotspotState" class="results"></div>
-<div class="subpanel"><h3>Créer un profil utilisateur</h3><form id="profileCreateForm" class="form-grid">
-<input type="hidden" name="router_id" id="profileRouterId">
-<label>Nom du profil<input name="name" value="laetitia-1h" required></label>
-<label>Débit descendant / montant<input name="rate_limit" placeholder="Ex. 2M/2M"></label>
-<label>Connexions simultanées<input name="shared" type="number" min="1" max="100" value="1"></label>
-<button class="btn primary">Créer le profil sur le MikroTik</button></form><div id="profileResult"></div></div>
-<div class="subpanel"><h3>Déployer le portail LAETITIA sur le MikroTik</h3>
-<p class="hint">V0.4 transfère les fichiers directement par l’API RouterOS. Le PC n’a donc plus besoin d’être contacté par Fetch pour cette opération.</p>
-<form id="portalForm" class="form-grid">
-<label>Routeur<select name="router_id" id="portalRouter" required><?php foreach($routers as $r):?><option value="<?=$r['id']?>"><?=e($r['name'].' — '.$r['ip_address'])?></option><?php endforeach;?></select></label>
-<label>Profil serveur Hotspot<select name="hotspot_profile_id" id="serverProfile" required><option value="">Charge d’abord les profils</option></select></label>
-<label>Adresse du PC / dossier portail<input name="source_base_url" value="http://192.168.88.2/routeur/portal" required></label>
-<button class="btn primary">Installer le portail via API</button></form><div id="portalResult"></div>
-</div></section><footer>LAETITIA MIKROTIK MANAGER V1.3 · PHP 7.4+ · Administration locale</footer></main></div><div id="modal" class="modal hidden"><div class="modal-card"><button class="close" id="closeModal">×</button><h2>Authentification RouterOS</h2><p id="targetInfo"></p><form id="connectForm"><input type="hidden" name="ip"><input type="hidden" name="port" value="8728"><label>Utilisateur RouterOS<input name="username" required></label><label>Mot de passe RouterOS<input type="password" name="password" required></label><button class="btn primary">Tester et enregistrer</button></form><div id="connectResult"></div></div></div><script>window.BM_CSRF=<?=json_encode($csrf)?>;</script><script src="public/assets/app.js"></script></body></html>
+if (is_file(dirname(__DIR__).'/config/config.php')) { header('Location: ../login.php'); exit; }
+$error='';
+if ($_SERVER['REQUEST_METHOD']==='POST') {
+    try {
+        $host=trim($_POST['host']??'127.0.0.1'); $db='laetitia_mikrotik_manager';
+        $user=trim($_POST['dbuser']??'root'); $pass=(string)($_POST['dbpass']??'');
+        $admin=trim($_POST['admin']??'admin'); $full=trim($_POST['fullname']??'Administrateur');
+        $pw=(string)($_POST['password']??'');
+        if ($admin==='' || strlen($pw)<8) throw new Exception('Choisis un identifiant et un mot de passe administrateur de 8 caractères minimum.');
+        $pdo=new PDO("mysql:host=$host;charset=utf8mb4",$user,$pass,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+        $sql=file_get_contents(dirname(__DIR__).'/sql/install.sql');
+        // Exécute chaque instruction séparément pour rester compatible avec PDO MySQL/MariaDB.
+        $statements=preg_split('/;\s*(?:\r?\n|$)/', $sql);
+        foreach($statements as $statement) {
+            $statement=trim($statement);
+            if($statement!=='') $pdo->exec($statement);
+        }
+        $pdo->exec("USE `$db`");
+        // Migration non destructive pour une installation V0.2 déjà présente.
+        $columns = $pdo->query("SHOW COLUMNS FROM tickets")->fetchAll(PDO::FETCH_COLUMN);
+        foreach ([
+            'router_user_id' => "ALTER TABLE tickets ADD COLUMN router_user_id VARCHAR(32) NULL",
+            'provisioned_at' => "ALTER TABLE tickets ADD COLUMN provisioned_at DATETIME NULL",
+            'disabled_at' => "ALTER TABLE tickets ADD COLUMN disabled_at DATETIME NULL"
+        ] as $column => $ddl) {
+            if (!in_array($column, $columns, true)) { $pdo->exec($ddl); $columns[] = $column; }
+        }
+        $st=$pdo->prepare('INSERT INTO administrators(username,password_hash,full_name) VALUES(?,?,?) ON DUPLICATE KEY UPDATE password_hash=VALUES(password_hash),full_name=VALUES(full_name)');
+        $st->execute([$admin,password_hash($pw,PASSWORD_DEFAULT),$full]);
+        $cfg="<?php\nreturn ".var_export([
+          'db'=>['host'=>$host,'name'=>$db,'user'=>$user,'pass'=>$pass,'charset'=>'utf8mb4'],
+          'app'=>['name'=>'LAETITIA MIKROTIK MANAGER','session_name'=>'LAETITIA_MIKROTIK_SESSID','timezone'=>'Africa/Kinshasa']
+        ],true).";\n";
+        if (!is_dir(dirname(__DIR__).'/config')) mkdir(dirname(__DIR__).'/config',0755,true);
+        file_put_contents(dirname(__DIR__).'/config/config.php',$cfg,LOCK_EX);
+        header('Location: ../login.php?installed=1'); exit;
+    } catch(Throwable $e) { $error=$e->getMessage(); }
+}
+?><!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Installation LAETITIA</title><link rel="stylesheet" href="../public/assets/app.css"></head><body class="install"><main class="install-card"><div class="brand-mark">LM</div><h1>Installation LAETITIA</h1><p>Création de la base <b>laetitia_mikrotik_manager</b>. Les autres bases ne sont pas supprimées.</p><?php if($error):?><div class="notice error"><?=htmlspecialchars($error,ENT_QUOTES,'UTF-8')?></div><?php endif;?><form method="post"><label>Hôte MySQL<input name="host" value="127.0.0.1" required></label><label>Utilisateur MySQL<input name="dbuser" value="root" required></label><label>Mot de passe MySQL<input type="password" name="dbpass"></label><hr><label>Nom administrateur<input name="admin" value="admin" required></label><label>Nom complet<input name="fullname" value="Administrateur"></label><label>Mot de passe administrateur (8 caractères minimum)<input type="password" name="password" required minlength="8"></label><button class="btn primary">Installer l'application</button></form></main></body></html>
